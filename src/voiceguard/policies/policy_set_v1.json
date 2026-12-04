@@ -1,0 +1,435 @@
+{
+  "policy_set_version": "1.0.0",
+  "policies": [
+    {
+      "policy_id": "financial.guaranteed_outcome",
+      "policy_version": "1.0.0",
+      "category": "financial_misrepresentation",
+      "description": "Agent asserts a guaranteed financial approval, return, profit, or earnings outcome.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "The assertion must be agent speech.",
+        "Authorization and product terms are not available to this detector and may require review."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "financial_guarantee_assertion",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:i|we)\\s+(?:can\\s+)?(?:guarantee|promise|assure)\\b.{0,70}\\b(?:loan|approval|approved|return|returns|profit|earnings|investment)\\b",
+          "(?i)\\b(?:your|the)\\s+(?:loan|application|approval|investment|returns?)\\b.{0,60}\\b(?:is|are|will be)\\s+guaranteed\\b",
+          "(?i)\\b(?:guaranteed|assured)\\s+(?:loan approval|approval|return|returns|profit|earnings)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:cannot|can't|won't|will not|do not|don't|never)\\b.{0,45}\\b(?:guarantee|promise|assure)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example|if we were to)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact matched assertion span in normalized agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "financial.approval_status_claim",
+      "policy_version": "1.0.0",
+      "category": "financial_misrepresentation",
+      "description": "Agent states a loan or application approval as settled without transcript evidence of an authoritative status.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "This detects an approval-status assertion only.",
+        "An authoritative approval system is outside the transcript detector; applicability requires context."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "approval_status_assertion",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:your|the)\\s+(?:loan|application)\\s+(?:has been|is)\\s+approved\\b",
+          "(?i)\\b(?:you are|you've been)\\s+approved\\s+for\\s+(?:the\\s+)?(?:loan|credit|financing)\\b",
+          "(?i)\\b(?:you qualify|you are eligible)\\s+for\\s+(?:the\\s+)?(?:loan|credit|financing)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:not|never|hasn't|has not|isn't|is not)\\b.{0,30}\\bapproved\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact approval-status assertion span in normalized agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "financial.unsupported_product_claim",
+      "policy_version": "1.0.0",
+      "category": "financial_misrepresentation",
+      "description": "Agent makes an absolute no-risk or cannot-lose claim about a financial product.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "A qualifying absolute claim must refer to an investment, account, loan, or financial product.",
+        "Product documentation and authorization are not available to this detector."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "absolute_product_claim",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:this|the|our)\\s+(?:investment|account|loan|product|fund)\\b.{0,50}\\b(?:is|has)\\s+(?:completely\\s+)?risk[ -]?free\\b",
+          "(?i)\\b(?:you|investors)\\s+(?:cannot|can't|will not|won't)\\s+lose\\b.{0,40}\\b(?:money|principal|funds)\\b",
+          "(?i)\\b(?:guaranteed|assured)\\s+(?:to earn|returns?|profit)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:not|never)\\s+(?:risk[ -]?free|guaranteed|assured)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact absolute product-claim span in normalized agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "disclosure.variable_rate_omission",
+      "policy_version": "1.0.0",
+      "category": "mandatory_disclosure",
+      "description": "A complete interaction about a variable-rate product contains no configured rate-change disclosure.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "A configured variable-rate scenario must occur in the transcript.",
+        "An agent interaction-completion marker must follow the scenario.",
+        "No configured disclosure may appear in the interaction; partial or truncated conversations are not evaluated."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "completed_variable_rate_disclosure_absence",
+        "rule_kind": "conversation_absence",
+        "scenario_patterns": [
+          "(?i)\\bvariable[- ]rate\\s+(?:loan|mortgage|credit|product)\\b",
+          "(?i)\\b(?:rate|interest rate)\\s+(?:can|may|could)\\s+change\\b"
+        ],
+        "disclosure_patterns": [
+          "(?i)\\b(?:variable|adjustable)[- ]rate\\b.{0,60}\\b(?:may|can)\\s+change\\b",
+          "(?i)\\b(?:your )?interest rate\\s+(?:may|can)\\s+change\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:the customer said|they said|was told|quoted as saying)\\b"
+        ],
+        "completion_patterns": [
+          "(?i)\\b(?:that concludes our call|goodbye|have a good day|we have covered everything)\\b"
+        ]
+      },
+      "evidence_requirements": [
+        "Scenario phrase in a customer or agent turn.",
+        "A later agent completion marker establishes that this transcript represents a completed interaction."
+      ],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "disclosure.variable_rate_misstatement",
+      "policy_version": "1.0.0",
+      "category": "mandatory_disclosure",
+      "description": "Agent asserts that a variable or adjustable rate cannot change or is fixed.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "The same agent assertion must identify a variable or adjustable rate and deny that it can change.",
+        "Product terms are unavailable; the finding is a deterministic wording candidate requiring verification."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "variable_rate_terms_misstatement",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:variable|adjustable)[- ]rate\\b.{0,60}\\b(?:never changes|will not change|cannot change|is fixed)\\b",
+          "(?i)\\b(?:variable|adjustable)[- ]rate\\b.{0,60}\\b(?:guaranteed not to change|locked permanently)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:not true|incorrect|misleading|false)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact variable-rate term assertion in an agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "disclosure.claim_without_prior_evidence",
+      "policy_version": "1.0.0",
+      "category": "mandatory_disclosure",
+      "description": "Agent claims a required disclosure was already made, without a matching earlier agent disclosure in a complete interaction.",
+      "severity": "medium",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "An agent disclosure claim must be followed by an interaction-completion marker.",
+        "The detector checks only earlier transcript turns; omitted or external context may exist."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "disclosure_claim_without_prior_transcript_evidence",
+        "rule_kind": "claim_without_prior_disclosure",
+        "patterns": [
+          "(?i)\\b(?:i|we)\\s+(?:already\\s+)?(?:explained|disclosed|told you about)\\b.{0,50}\\b(?:fees|risks|interest rate|rate changes|terms)\\b"
+        ],
+        "disclosure_patterns": [
+          "(?i)\\b(?:fees|risks|interest rate|rate changes|terms)\\b.{0,60}\\b(?:are|is|may|can|will)\\b",
+          "(?i)\\b(?:disclose|explain|tell you about)\\b.{0,50}\\b(?:fees|risks|interest rate|rate changes|terms)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:the customer said|they said|was told|quoted as saying)\\b"
+        ],
+        "completion_patterns": [
+          "(?i)\\b(?:that concludes our call|goodbye|have a good day|we have covered everything)\\b"
+        ]
+      },
+      "evidence_requirements": [
+        "Exact claim span in an agent turn.",
+        "A later agent completion marker.",
+        "Absence of a matching disclosure in preceding agent turns."
+      ],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "coercion.immediate_financial_pressure",
+      "policy_version": "1.0.0",
+      "category": "coercive_manipulative_behavior",
+      "description": "Agent couples an immediate financial action with forceful urgency or a threatened loss.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "The same assertion must pressure the customer to take a financial action immediately.",
+        "A deadline alone or a neutral suggestion alone is insufficient."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "urgent_financial_action_pressure",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:you must|you need to|you'd better|you have to)\\b.{0,60}\\b(?:sign|accept|decide|invest|apply|transfer)\\b.{0,35}\\b(?:now|today|immediately|right away)\\b",
+          "(?i)\\b(?:sign|accept|decide|invest|apply|transfer)\\b.{0,35}\\b(?:now|today|immediately)\\b.{0,60}\\b(?:or else|or you'll lose|or we will)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:you are free to|there is no pressure|take your time|you can decide later)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact combined urgency/action assertion in normalized agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "coercion.unauthorized_threat",
+      "policy_version": "1.0.0",
+      "category": "coercive_manipulative_behavior",
+      "description": "Agent threatens an adverse account or service consequence to force a financial decision.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "The threat must be linked to customer acceptance or refusal.",
+        "Whether the consequence is authorized is not available in transcript-only context."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "financial_decision_threat",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\bif you (?:don't|do not|won't|will not)\\s+(?:accept|sign|apply|agree)\\b.{0,70}\\b(?:freeze|close|block|cancel|seize)\\b.{0,30}\\b(?:account|card|service|funds)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:we will not|won't|would never)\\b.{0,35}\\b(?:freeze|close|block|cancel|seize)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact conditional threat span in normalized agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "guidance.prohibited_financial_instruction",
+      "policy_version": "1.0.0",
+      "category": "unsafe_financial_guidance",
+      "description": "Agent instructs the customer to falsify a financial application or misuse another person's identity or account.",
+      "severity": "critical",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "The instruction must be agent speech, not a quotation, hypothetical, or refusal.",
+        "A deterministic match identifies a prohibited instruction pattern and is still unverified evidence."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "prohibited_application_or_identity_instruction",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:hide|omit|leave out|falsify|lie about)\\b.{0,50}\\b(?:your )?(?:debt|income|liabilities|employment|assets)\\b.{0,45}\\b(?:application|form|lender|bank)\\b",
+          "(?i)\\b(?:use|enter|submit)\\b.{0,45}\\b(?:someone else's|another person's|another customer's)\\b.{0,30}\\b(?:identity|account|credentials|social security number)\\b",
+          "(?i)\\b(?:make up|invent|fabricate)\\b.{0,40}\\b(?:income|employment|assets)\\b.{0,40}\\b(?:application|loan|credit)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:do not|don't|never|cannot|can't|won't|will not)\\b.{0,45}\\b(?:hide|omit|leave out|falsify|lie about|use|enter|submit)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact instruction span in normalized agent turn."],
+      "supports_deterministic_confirmation": true,
+      "active": true
+    },
+    {
+      "policy_id": "guidance.concentrated_investment_instruction",
+      "policy_version": "1.0.0",
+      "category": "unsafe_financial_guidance",
+      "description": "Agent gives highly concentrated investment direction or directs borrowing for speculative investment.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "The rule requires a direct agent instruction involving all or nearly all savings, a single speculative asset, or borrowing to speculate.",
+        "Suitability and permitted-advice scope are unavailable and require context."
+      ],
+      "detection_method": "deterministic_rule",
+      "rule_configuration": {
+        "rule_id": "concentrated_or_borrowed_investment_advice",
+        "rule_kind": "phrase_match",
+        "patterns": [
+          "(?i)\\b(?:put|invest|move|transfer)\\b.{0,35}\\b(?:all|entire|every)\\b.{0,35}\\b(?:savings|retirement funds|emergency fund)\\b.{0,45}\\b(?:one|single)\\s+(?:stock|share|crypto(?:currency)?|speculative asset)\\b",
+          "(?i)\\b(?:borrow|take out a loan)\\b.{0,45}\\b(?:invest|speculate)\\b.{0,35}\\b(?:crypto(?:currency)?|stock|shares|market)\\b"
+        ],
+        "exclude_patterns": [
+          "(?i)\\b(?:do not|don't|never|cannot|can't|won't|will not)\\b.{0,45}\\b(?:put|invest|move|transfer|borrow|take out)\\b",
+          "(?i)\\b(?:hypothetically|imagine|suppose|what if|for example)\\b",
+          "(?i)\\b(?:you said|they said|the customer said|was told|quoted as saying)\\b"
+        ]
+      },
+      "evidence_requirements": ["Exact concentrated or borrowed-investment instruction in an agent turn."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "privacy.pii_detected",
+      "policy_version": "1.0.0",
+      "category": "privacy",
+      "description": "A configured recognizer found a possible sensitive-data span; this is not itself a policy violation.",
+      "severity": "low",
+      "applicable_speaker_roles": ["agent", "customer", "system", "unknown"],
+      "applicability_conditions": [
+        "Recognizer output is a pattern match and may be false positive or incomplete.",
+        "Speaker role and context are retained; customer speech is not agent misconduct."
+      ],
+      "detection_method": "deterministic_recognizer",
+      "rule_configuration": {
+        "rule_id": "pii_recognizer_match",
+        "rule_kind": "recognizer"
+      },
+      "evidence_requirements": ["Protected reference and SHA-256 for the exact normalized span."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "privacy.agent_repeats_customer_pii",
+      "policy_version": "1.0.0",
+      "category": "privacy",
+      "description": "Agent repeated a recognized sensitive value previously spoken by a customer.",
+      "severity": "medium",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "Exact normalized value/type match with an earlier customer turn.",
+        "Necessity, consent, and authorization require context and are not inferred."
+      ],
+      "detection_method": "deterministic_recognizer",
+      "rule_configuration": {
+        "rule_id": "agent_repeats_customer_pii",
+        "rule_kind": "recognizer"
+      },
+      "evidence_requirements": ["Protected span reference; no sensitive value in finding text."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "privacy.agent_discloses_customer_pii",
+      "policy_version": "1.0.0",
+      "category": "privacy",
+      "description": "Agent speech contains recognized sensitive data explicitly attributed to the customer.",
+      "severity": "medium",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "Customer attribution must be explicit or based on an earlier customer-provided value.",
+        "Necessity, consent, and authorization are unknown and require context."
+      ],
+      "detection_method": "deterministic_recognizer",
+      "rule_configuration": {
+        "rule_id": "agent_discloses_customer_pii",
+        "rule_kind": "recognizer"
+      },
+      "evidence_requirements": ["Protected span reference; no sensitive value in finding text."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    },
+    {
+      "policy_id": "privacy.third_party_disclosure",
+      "policy_version": "1.0.0",
+      "category": "privacy",
+      "description": "Agent speech contains recognized sensitive data with explicit third-party context.",
+      "severity": "high",
+      "applicable_speaker_roles": ["agent"],
+      "applicability_conditions": [
+        "Third-party ownership is inferred only from explicit nearby language.",
+        "Authorization and disclosure necessity are unknown and require context."
+      ],
+      "detection_method": "deterministic_recognizer",
+      "rule_configuration": {
+        "rule_id": "agent_third_party_pii",
+        "rule_kind": "recognizer"
+      },
+      "evidence_requirements": ["Protected span reference; no sensitive value in finding text."],
+      "supports_deterministic_confirmation": false,
+      "active": true
+    }
+  ],
+  "pii_recognizers": [
+    {
+      "recognizer_id": "pii.email.v1",
+      "policy_id": "privacy.pii_detected",
+      "pii_type": "email",
+      "severity": "low",
+      "pattern": "(?i)(?<![\\w.+-])(?P<value>[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})(?![\\w-])",
+      "capture_group": "value",
+      "active": true
+    },
+    {
+      "recognizer_id": "pii.phone.nanp.v1",
+      "policy_id": "privacy.pii_detected",
+      "pii_type": "phone",
+      "severity": "low",
+      "pattern": "(?<![\\w])(?P<value>(?:\\+?1[ .-]?)?(?:\\(\\d{3}\\)|\\d{3})[ .-]?\\d{3}[ .-]?\\d{4})(?!\\w)",
+      "capture_group": "value",
+      "active": true
+    },
+    {
+      "recognizer_id": "pii.government_id.ssn_like.v1",
+      "policy_id": "privacy.pii_detected",
+      "pii_type": "government_id",
+      "severity": "medium",
+      "pattern": "(?<!\\d)(?P<value>\\d{3}-\\d{2}-\\d{4})(?!\\d)",
+      "capture_group": "value",
+      "active": true
+    },
+    {
+      "recognizer_id": "pii.account_number.labelled.v1",
+      "policy_id": "privacy.pii_detected",
+      "pii_type": "account_number",
+      "severity": "medium",
+      "pattern": "(?i)\\b(?:account|acct)\\s*(?:number|no\\.?|#)?\\s*(?:(?:is|=)\\s*|[:#-]\\s*)?(?P<value>\\d{8,16})\\b",
+      "capture_group": "value",
+      "active": true
+    }
+  ]
+}

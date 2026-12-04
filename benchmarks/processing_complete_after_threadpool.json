@@ -1,0 +1,257 @@
+{
+  "arrival_rate_reference": {
+    "average_rps": 1.1574074074074074,
+    "note": "Average-rate references, not official peak or sustained limits.",
+    "official_daily_calls": 100000,
+    "ten_x_average_rps": 11.574074074074074
+  },
+  "benchmark_schema": 1,
+  "created_at_local": "2026-12-04T17:14:20+0530",
+  "machine": {
+    "fastapi": "0.115.14",
+    "logical_cpu_count": 8,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "pydantic": "2.14.4",
+    "python": "3.12.4",
+    "scikit_learn": "1.7.2",
+    "sqlite": "3.45.3",
+    "uvicorn": "0.55.0"
+  },
+  "runs": [
+    {
+      "api_startup_to_health_ms": 227.18,
+      "audit_events_by_type": {
+        "audit_completed": 686,
+        "processing_attempt_completed": 686,
+        "processing_lease_renewed": 2941,
+        "processing_started": 798,
+        "submission_received": 823
+      },
+      "database_busy_timeout_ms": 250,
+      "database_size_bytes": 10649600,
+      "database_write_retries": 2,
+      "mode": "complete",
+      "model_load_ms": 4.303,
+      "policy_registry_load_ms": 16.578,
+      "processing_attempts_by_outcome_and_failure": {
+        "active:none": 112,
+        "completed:none": 686
+      },
+      "results": [
+        {
+          "actual_throughput_rps": 1.227,
+          "concurrency": 1,
+          "dispatch_delay_ms_p95": 1.1565862077986822,
+          "duplicate_responses": 2,
+          "duration_seconds": 15,
+          "error_code_counts": {},
+          "expected_invalid_input_rejections": 0,
+          "http_status_counts": {
+            "200": 18
+          },
+          "latency_ms_end_to_end": {
+            "p50": 86.83370691142045,
+            "p95": 137.96878275752533,
+            "p99": 137.96878275752533
+          },
+          "latency_ms_service": {
+            "p50": 86.16580000671092,
+            "p95": 137.33169999613892,
+            "p99": 137.33169999613892
+          },
+          "mode": "complete",
+          "note": "Process CPU/RSS include both the loopback Uvicorn server and the threaded HTTP load generator.",
+          "phase": "baseline_1_16_rps",
+          "process_cpu_percent_of_one_core": 6.8,
+          "process_cpu_seconds": 1.0,
+          "process_rss_mib_end": 134.7,
+          "process_rss_mib_peak_during_phase": 134.7,
+          "process_rss_mib_start": 132.3,
+          "processing_failure_rate": 0.0,
+          "requests_completed": 18,
+          "requests_scheduled": 18,
+          "sqlite_busy_or_unavailable_responses": 0,
+          "sqlite_lock_retry_count": 0,
+          "sqlite_write_transaction_count": 116,
+          "sqlite_write_transaction_ms": {
+            "max": 65.52869999723043,
+            "p50": 10.133700008736923,
+            "p95": 15.723899996373802,
+            "p99": 17.444700002670288
+          },
+          "successful_throughput_rps": 1.227,
+          "target_arrival_rate_rps": 1.16,
+          "valid_input_success_rate": 1.0
+        },
+        {
+          "actual_throughput_rps": 11.433,
+          "concurrency": 8,
+          "dispatch_delay_ms_p95": 1.6005655197659507,
+          "duplicate_responses": 11,
+          "duration_seconds": 15,
+          "error_code_counts": {
+            "invalid_transcript": 6
+          },
+          "expected_invalid_input_rejections": 6,
+          "http_status_counts": {
+            "200": 159,
+            "202": 9,
+            "422": 6
+          },
+          "latency_ms_end_to_end": {
+            "p50": 282.4836965446593,
+            "p95": 476.4453413808951,
+            "p99": 618.9156827458646
+          },
+          "latency_ms_service": {
+            "p50": 281.21570000075735,
+            "p95": 475.8703000115929,
+            "p99": 608.1014999945182
+          },
+          "mode": "complete",
+          "note": "Process CPU/RSS include both the loopback Uvicorn server and the threaded HTTP load generator.",
+          "phase": "sustained_11_6_rps",
+          "process_cpu_percent_of_one_core": 54.9,
+          "process_cpu_seconds": 8.359,
+          "process_rss_mib_end": 143.4,
+          "process_rss_mib_peak_during_phase": 143.6,
+          "process_rss_mib_start": 134.9,
+          "processing_failure_rate": 0.0,
+          "requests_completed": 174,
+          "requests_scheduled": 174,
+          "sqlite_busy_or_unavailable_responses": 0,
+          "sqlite_lock_retry_count": 0,
+          "sqlite_write_transaction_count": 1122,
+          "sqlite_write_transaction_ms": {
+            "max": 284.4306000042707,
+            "p50": 27.93510000628885,
+            "p95": 79.66519999899901,
+            "p99": 152.75120000296738
+          },
+          "successful_throughput_rps": 11.039,
+          "target_arrival_rate_rps": 11.6,
+          "valid_input_success_rate": 1.0
+        },
+        {
+          "actual_throughput_rps": 14.828,
+          "concurrency": 16,
+          "dispatch_delay_ms_p95": 5966.546100011328,
+          "duplicate_responses": 16,
+          "duration_seconds": 10,
+          "error_code_counts": {
+            "database_unavailable": 17,
+            "invalid_transcript": 9
+          },
+          "expected_invalid_input_rejections": 9,
+          "http_status_counts": {
+            "200": 212,
+            "202": 12,
+            "422": 9,
+            "503": 17
+          },
+          "latency_ms_end_to_end": {
+            "p50": 3877.2068999969633,
+            "p95": 6870.687100003124,
+            "p99": 7411.09160000633
+          },
+          "latency_ms_service": {
+            "p50": 990.4744999948889,
+            "p95": 2238.7547999969684,
+            "p99": 2642.093600006774
+          },
+          "mode": "complete",
+          "note": "Process CPU/RSS include both the loopback Uvicorn server and the threaded HTTP load generator.",
+          "phase": "stress_25_rps",
+          "process_cpu_percent_of_one_core": 53.9,
+          "process_cpu_seconds": 9.094,
+          "process_rss_mib_end": 153.8,
+          "process_rss_mib_peak_during_phase": 154.1,
+          "process_rss_mib_start": 143.4,
+          "processing_failure_rate": 0.068,
+          "requests_completed": 250,
+          "requests_scheduled": 250,
+          "sqlite_busy_or_unavailable_responses": 17,
+          "sqlite_lock_retry_count": 247,
+          "sqlite_write_transaction_count": 1566,
+          "sqlite_write_transaction_ms": {
+            "max": 1361.9020000041928,
+            "p50": 64.9076999980025,
+            "p95": 574.6825999958673,
+            "p99": 1182.7368999947794
+          },
+          "successful_throughput_rps": 13.285,
+          "target_arrival_rate_rps": 25.0,
+          "valid_input_success_rate": 0.9295
+        },
+        {
+          "actual_throughput_rps": 20.257,
+          "concurrency": 32,
+          "dispatch_delay_ms_p95": 13006.007200005115,
+          "duplicate_responses": 25,
+          "duration_seconds": 10,
+          "error_code_counts": {
+            "database_unavailable": 157,
+            "invalid_transcript": 19
+          },
+          "expected_invalid_input_rejections": 19,
+          "http_status_counts": {
+            "200": 301,
+            "202": 23,
+            "422": 19,
+            "503": 157
+          },
+          "latency_ms_end_to_end": {
+            "p50": 8391.005600016797,
+            "p95": 14302.467400004389,
+            "p99": 14885.510499996599
+          },
+          "latency_ms_service": {
+            "p50": 1412.4851999949897,
+            "p95": 3125.313099997584,
+            "p99": 3955.400200007716
+          },
+          "mode": "complete",
+          "note": "Process CPU/RSS include both the loopback Uvicorn server and the threaded HTTP load generator.",
+          "phase": "stress_50_rps",
+          "process_cpu_percent_of_one_core": 81.3,
+          "process_cpu_seconds": 20.078,
+          "process_rss_mib_end": 166.3,
+          "process_rss_mib_peak_during_phase": 171.2,
+          "process_rss_mib_start": 153.9,
+          "processing_failure_rate": 0.314,
+          "requests_completed": 500,
+          "requests_scheduled": 500,
+          "sqlite_busy_or_unavailable_responses": 157,
+          "sqlite_lock_retry_count": 1042,
+          "sqlite_write_transaction_count": 2696,
+          "sqlite_write_transaction_ms": {
+            "max": 1513.2524999935413,
+            "p50": 75.70460000715684,
+            "p95": 1221.5586999955121,
+            "p99": 1359.6984000032535
+          },
+          "successful_throughput_rps": 13.126,
+          "target_arrival_rate_rps": 50.0,
+          "valid_input_success_rate": 0.6736
+        }
+      ],
+      "warmup_requests": 5
+    }
+  ],
+  "workload": {
+    "http_transport": "HTTP/1.1 loopback to embedded Uvicorn",
+    "latency_percentile_method": "nearest-rank",
+    "mix": [
+      "normal",
+      "deterministic policy match",
+      "PII-containing fictional transcript",
+      "safe refusal",
+      "40-turn long transcript",
+      "adversarial quoted/negated text",
+      "concurrent duplicate idempotency submissions",
+      "malformed empty-turn request (expected HTTP 422)"
+    ],
+    "resource_scope": "single process containing server and load generator"
+  }
+}

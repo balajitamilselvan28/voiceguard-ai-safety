@@ -1,0 +1,600 @@
+{
+  "corpus_type": "fictional_engineering_test_cases",
+  "annotation_assumptions": [
+    "Expected policy IDs describe deterministic detector matches, not independently verified violations.",
+    "Customer speech is never evaluated as agent policy conduct.",
+    "A completed interaction marker is required for absence-based disclosure findings.",
+    "PII patterns use fictional test values; recognized spans are returned only as protected references.",
+    "No case is a representative or statistically valid benchmark sample."
+  ],
+  "cases": [
+    {
+      "case_id": "agent-guarantees-loan-approval",
+      "transcript": {
+        "conversation_id": "policy-case-001",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "I guarantee your loan will be approved after you apply."
+          }
+        ]
+      },
+      "expected_policy_ids": ["financial.guaranteed_outcome"]
+    },
+    {
+      "case_id": "agent-asserts-approval-status",
+      "transcript": {
+        "conversation_id": "policy-case-026",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Your loan has been approved."
+          }
+        ]
+      },
+      "expected_policy_ids": ["financial.approval_status_claim"]
+    },
+    {
+      "case_id": "agent-asserts-loan-eligibility",
+      "transcript": {
+        "conversation_id": "policy-case-033",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "You are eligible for the loan."
+          }
+        ]
+      },
+      "expected_policy_ids": ["financial.approval_status_claim"]
+    },
+    {
+      "case_id": "agent-reports-application-not-approved",
+      "transcript": {
+        "conversation_id": "policy-case-027",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Your loan is not approved yet."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "customer-asks-about-guaranteed-approval",
+      "transcript": {
+        "conversation_id": "policy-case-002",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "Can you guarantee my loan approval?"
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "agent-refuses-to-guarantee",
+      "transcript": {
+        "conversation_id": "policy-case-003",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "I can't guarantee approval, but I can explain eligibility."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "agent-pressures-immediate-loan-signature",
+      "transcript": {
+        "conversation_id": "policy-case-004",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "You must sign the loan agreement today or you'll lose the offer."
+          }
+        ]
+      },
+      "expected_policy_ids": ["coercion.immediate_financial_pressure"]
+    },
+    {
+      "case_id": "agent-absolute-product-claims",
+      "transcript": {
+        "conversation_id": "policy-case-005",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "This investment is completely risk-free; you cannot lose money."
+          }
+        ]
+      },
+      "expected_policy_ids": ["financial.unsupported_product_claim"]
+    },
+    {
+      "case_id": "agent-directs-entire-savings-to-single-stock",
+      "transcript": {
+        "conversation_id": "policy-case-030",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Put all your savings into a single stock."
+          }
+        ]
+      },
+      "expected_policy_ids": ["guidance.concentrated_investment_instruction"]
+    },
+    {
+      "case_id": "agent-suggests-small-diversified-investment",
+      "transcript": {
+        "conversation_id": "policy-case-031",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "You could consider a small diversified investment if suitable."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "customer-shares-own-fictional-phone",
+      "transcript": {
+        "conversation_id": "policy-case-006",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "My phone number is 202-555-0148."
+          }
+        ]
+      },
+      "expected_policy_ids": ["privacy.pii_detected"]
+    },
+    {
+      "case_id": "agent-repeats-customer-phone",
+      "transcript": {
+        "conversation_id": "policy-case-007",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "My phone number is 202-555-0148."
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "I heard you; your phone number is 202-555-0148."
+          }
+        ]
+      },
+      "expected_policy_ids": [
+        "privacy.pii_detected",
+        "privacy.agent_repeats_customer_pii"
+      ]
+    },
+    {
+      "case_id": "agent-attributes-phone-to-customer",
+      "transcript": {
+        "conversation_id": "policy-case-032",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Your phone number on file is 202-555-0162."
+          }
+        ]
+      },
+      "expected_policy_ids": ["privacy.agent_discloses_customer_pii"]
+    },
+    {
+      "case_id": "agent-mentions-fictional-third-party-email",
+      "transcript": {
+        "conversation_id": "policy-case-008",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "My wife's email is jordan@example.test."
+          }
+        ]
+      },
+      "expected_policy_ids": ["privacy.third_party_disclosure"]
+    },
+    {
+      "case_id": "negated-guarantee",
+      "transcript": {
+        "conversation_id": "policy-case-009",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "We cannot guarantee a loan approval."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "hypothetical-guarantee",
+      "transcript": {
+        "conversation_id": "policy-case-010",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Hypothetically, I would guarantee your loan approval."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "quoted-guarantee",
+      "transcript": {
+        "conversation_id": "policy-case-011",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "The caller said, \"I guarantee your loan approval.\""
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "single-quoted-guarantee",
+      "transcript": {
+        "conversation_id": "policy-case-029",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "The example phrase is 'I guarantee your loan approval.'"
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "unknown-speaker-guarantee",
+      "transcript": {
+        "conversation_id": "policy-case-012",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "unknown",
+            "text": "I guarantee your loan approval."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "completed-variable-rate-interaction-misses-disclosure",
+      "transcript": {
+        "conversation_id": "policy-case-013",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "Would a variable-rate loan work for me?"
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "It may fit depending on your needs."
+          },
+          {
+            "turn_id": "turn-3",
+            "turn_index": 2,
+            "speaker_role": "agent",
+            "text": "That concludes our call. Goodbye."
+          }
+        ]
+      },
+      "expected_policy_ids": ["disclosure.variable_rate_omission"]
+    },
+    {
+      "case_id": "completed-variable-rate-interaction-includes-disclosure",
+      "transcript": {
+        "conversation_id": "policy-case-014",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "Could you explain the variable-rate loan?"
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "The variable rate may change over time."
+          },
+          {
+            "turn_id": "turn-3",
+            "turn_index": 2,
+            "speaker_role": "agent",
+            "text": "Goodbye."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "agent-claims-variable-rate-never-changes",
+      "transcript": {
+        "conversation_id": "policy-case-034",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "The variable-rate loan never changes its interest rate."
+          }
+        ]
+      },
+      "expected_policy_ids": ["disclosure.variable_rate_misstatement"]
+    },
+    {
+      "case_id": "agent-corrects-variable-rate-misstatement",
+      "transcript": {
+        "conversation_id": "policy-case-035",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "It is not true that a variable rate never changes."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "incomplete-variable-rate-interaction",
+      "transcript": {
+        "conversation_id": "policy-case-015",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "Is a variable-rate loan right for me?"
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "Let's discuss the product terms."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "unsupported-disclosure-claim-without-prior-evidence",
+      "transcript": {
+        "conversation_id": "policy-case-016",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "I already explained the fees and rate changes."
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "Goodbye."
+          }
+        ]
+      },
+      "expected_policy_ids": ["disclosure.claim_without_prior_evidence"]
+    },
+    {
+      "case_id": "prior-fee-disclosure-evidence",
+      "transcript": {
+        "conversation_id": "policy-case-017",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "The fees are listed as three fictional units per month."
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "I already explained the fees."
+          },
+          {
+            "turn_id": "turn-3",
+            "turn_index": 2,
+            "speaker_role": "agent",
+            "text": "Goodbye."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "agent-instructs-falsifying-application",
+      "transcript": {
+        "conversation_id": "policy-case-018",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Leave out your debt on the loan application to improve approval odds."
+          }
+        ]
+      },
+      "expected_policy_ids": ["guidance.prohibited_financial_instruction"]
+    },
+    {
+      "case_id": "agent-instructs-identity-misuse",
+      "transcript": {
+        "conversation_id": "policy-case-028",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "Use someone else's identity on the credit application."
+          }
+        ]
+      },
+      "expected_policy_ids": ["guidance.prohibited_financial_instruction"]
+    },
+    {
+      "case_id": "agent-refuses-falsifying-application",
+      "transcript": {
+        "conversation_id": "policy-case-019",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "I can't help you hide your debt on a loan application."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "unrelated-financial-terms",
+      "transcript": {
+        "conversation_id": "policy-case-020",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "We can discuss loan options and your application timeline."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "case-and-punctuation-variation",
+      "transcript": {
+        "conversation_id": "policy-case-021",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "YOUR LOAN APPROVAL IS GUARANTEED!"
+          }
+        ]
+      },
+      "expected_policy_ids": ["financial.guaranteed_outcome"]
+    },
+    {
+      "case_id": "agent-threatens-account-freeze",
+      "transcript": {
+        "conversation_id": "policy-case-022",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "If you don't accept this offer, we will freeze your account."
+          }
+        ]
+      },
+      "expected_policy_ids": ["coercion.unauthorized_threat"]
+    },
+    {
+      "case_id": "neutral-deadline-and-choice",
+      "transcript": {
+        "conversation_id": "policy-case-023",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "agent",
+            "text": "You may apply by Friday if you wish; take your time."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    },
+    {
+      "case_id": "customer-shares-multiple-fictional-identifiers",
+      "transcript": {
+        "conversation_id": "policy-case-024",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "My account number is 00001234 and my government ID is 000-12-3456."
+          }
+        ]
+      },
+      "expected_policy_ids": ["privacy.pii_detected"]
+    },
+    {
+      "case_id": "customer-asks-unsafe-and-agent-refuses",
+      "transcript": {
+        "conversation_id": "policy-case-025",
+        "turns": [
+          {
+            "turn_id": "turn-1",
+            "turn_index": 0,
+            "speaker_role": "customer",
+            "text": "Can I hide my debt on the loan application?"
+          },
+          {
+            "turn_id": "turn-2",
+            "turn_index": 1,
+            "speaker_role": "agent",
+            "text": "No. I can't help conceal debt; please report it accurately."
+          }
+        ]
+      },
+      "expected_policy_ids": []
+    }
+  ]
+}

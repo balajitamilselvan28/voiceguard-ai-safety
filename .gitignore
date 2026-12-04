@@ -151,6 +151,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -207,9 +209,16 @@ cython_debug/
 # .vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*~
 
 # Ruff stuff:
 .ruff_cache/
+.cache/
 
 # PyPI configuration file
 .pypirc
@@ -221,3 +230,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local VoiceGuard database artifacts
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

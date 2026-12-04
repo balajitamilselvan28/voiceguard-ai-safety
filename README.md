@@ -76,7 +76,7 @@ Start the API with automatic reload:
 py -3.12 -m uv run --frozen uvicorn voiceguard.main:app --reload
 ```
 
-The API is available at `http://127.0.0.1:8000`. Interactive API documentation is at `/docs`; health and version endpoints are `/health` and `/version`.
+The API is available at `http://127.0.0.1:8000`. Opening `http://127.0.0.1:8000/` redirects to Swagger UI at `http://127.0.0.1:8000/docs`; OpenAPI is available at `/openapi.json`, and health and version endpoints are `/health` and `/version`.
 
 Validate a transcript using `POST /v1/transcripts/validate`. The endpoint accepts at most 256 KiB of UTF-8 JSON, returns 413 above that limit, and returns structured 400/422 errors for malformed JSON or invalid transcript models. A successful response contains hashes, warnings, accepted-turn count, and turn ordering metadata; it does not return transcript text. Supported speaker roles are `agent`, `customer`, `system`, and explicit `unknown`. A role is never inferred from message content.
 
@@ -257,7 +257,7 @@ PostgreSQL is appropriate if measured writer contention, multiple application ho
 
 ### Prerequisites
 
-For the container commands, install Docker Desktop with Linux containers enabled and confirm `docker info` succeeds. The one-command sample runner also needs Python 3.12 and uv; it locates Docker Desktop's standard Windows CLI path when `docker` is not on `PATH`. Manual `docker` commands require the Docker CLI on `PATH`. The runtime image installs the locked runtime dependencies and includes the application, configured policies, and contextual model; sample JSON stays on the host.
+For the container commands, install Docker Desktop with Linux containers enabled and confirm `docker info` succeeds. The one-command sample runner also needs Python 3.12 and uv 0.8.15 (install with `py -3.12 -m pip install uv==0.8.15`); it locates Docker Desktop's standard Windows CLI path when `docker` is not on `PATH`. Manual PowerShell Docker commands require the Docker CLI on `PATH`. The runtime image installs the exact runtime dependencies from `uv.lock` and includes the application, configured policies, and contextual model; sample JSON stays on the host.
 
 ### One-command Docker sample
 
@@ -265,33 +265,57 @@ For the container commands, install Docker Desktop with Linux containers enabled
 py -3.12 -m uv run --frozen python scripts/run_docker_sample.py
 ```
 
-From the repository root, this command builds the runtime image, starts an isolated container with a temporary named volume and dynamically assigned loopback port, waits for Docker health, checks Swagger UI and OpenAPI, submits the guaranteed-loan-approval sample from `data/samples/policy_detector_corpus.json`, retrieves its submission metadata, prints a PII-safe summary, and removes only its own container and volume. It enforces a 180-second ceiling. `review_required` means human triage, not a confirmed violation. This disposable workflow does not leave a submission behind; use the persistent workflow below when you want to inspect or retain one.
+From the repository root, this command builds the runtime image, starts an isolated temporary container with a temporary named volume and dynamically assigned loopback port, waits for Docker health, checks Swagger UI and OpenAPI, submits the guaranteed-loan-approval sample from `data/samples/policy_detector_corpus.json`, retrieves its submission metadata, prints a PII-safe summary, and removes only the temporary container and volume it created. It enforces a 180-second ceiling. `review_required` means human triage, not a confirmed violation. This disposable workflow does not leave a submission, reviewer container, or database behind. Use the persistent workflow below to keep a reviewer container and its SQLite database available.
 
 The exact command completed in 70.94 seconds wall-clock on the validation host (70.50 seconds in the runner), including `uv run`, a runtime-layer rebuild, sample request, retrieval, and cleanup. An unchanged, fully cached rerun took 15.97 seconds wall-clock (15.34 seconds in the runner). The first successful runtime image build took 50.32 seconds, but its dependency/base layers were already cached from an earlier failed image export. A fully cache-cold build was not timed. These are local measurements, not guarantees for other machines or networks.
 
 ### Persistent reviewer workflow
 
-Run these commands from the repository root. Create the named volume once:
+Run these commands in Windows PowerShell from the repository root. The persistent workflow keeps the reviewer container and SQLite database available between sessions; it is separate from the disposable one-command sample above.
 
 ```powershell
 docker build --target runtime -t voiceguard:runtime .
-docker volume create voiceguard-data
-docker run --rm -d --name voiceguard-review -p 8000:8000 -e VOICEGUARD_DATABASE_PATH=/data/voiceguard.sqlite3 -v voiceguard-data:/data voiceguard:runtime
+if ($LASTEXITCODE -ne 0) { throw "Runtime image build failed." }
+
+$existing = @(docker ps --all --filter "name=^/voiceguard-review$" --format "{{.Names}}")
+if ($LASTEXITCODE -ne 0) { throw "Could not inspect Docker containers." }
+if ($existing -contains "voiceguard-review") {
+    throw "voiceguard-review already exists. Inspect and reuse it; this workflow will not remove or replace it."
+}
+
+$volumes = @(docker volume ls --format "{{.Name}}")
+if ($LASTEXITCODE -ne 0) { throw "Could not inspect Docker volumes." }
+if ($volumes -contains "voiceguard-data") {
+    docker volume inspect voiceguard-data
+    if ($LASTEXITCODE -ne 0) { throw "Could not inspect voiceguard-data." }
+    $reuseVolume = Read-Host "Reuse this existing volume and its data? Type yes to continue"
+    if ($reuseVolume -cne "yes") { throw "Existing volume was not used." }
+} else {
+    docker volume create voiceguard-data
+    if ($LASTEXITCODE -ne 0) { throw "Could not create voiceguard-data." }
+}
+
+docker run -d --name voiceguard-review -p 127.0.0.1:8000:8000 -e VOICEGUARD_DATABASE_PATH=/data/voiceguard.sqlite3 --mount "type=volume,source=voiceguard-data,target=/data" voiceguard:runtime
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not start the reviewer container. Check Docker logs and whether host port 8000 is occupied."
+}
 ```
 
-Open [http://localhost:8000/docs](http://localhost:8000/docs). The health endpoint is [http://localhost:8000/health](http://localhost:8000/health); OpenAPI is at [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json). Check container state and logs with:
+The name check stops rather than replacing an existing container. If it exists, inspect it with `docker inspect voiceguard-review`; if it is the intended reviewer, reuse it and do not run a second container against the same SQLite volume. If the named volume already exists, the commands inspect it and require explicit confirmation before attaching it; its contents are not erased. Never remove a volume to resolve a name or startup conflict.
+
+The application binds inside the container to `0.0.0.0`; Docker publishes it only on host loopback (`127.0.0.1`). Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) to be redirected to Swagger UI at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). OpenAPI is at [http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json), and health is at [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). Check container state, Docker health, logs, and the HTTP health response with:
 
 ```powershell
 docker ps --filter name=voiceguard-review
 docker inspect --format '{{.State.Health.Status}}' voiceguard-review
 docker logs voiceguard-review
-curl.exe -fsS http://localhost:8000/health
+curl.exe -fsS http://127.0.0.1:8000/health
 ```
 
 Submit the normal sample:
 
 ```powershell
-curl.exe -sS -X POST http://localhost:8000/v1/process -H "Content-Type: application/json" --data-binary "@data/samples/normal_conversation.json"
+curl.exe -sS -X POST http://127.0.0.1:8000/v1/process -H "Content-Type: application/json" --data-binary "@data/samples/normal_conversation.json"
 ```
 
 Submit the guaranteed-loan-approval case from the host-side corpus:
@@ -300,20 +324,20 @@ Submit the guaranteed-loan-approval case from the host-side corpus:
 $corpus = Get-Content "data\samples\policy_detector_corpus.json" -Raw | ConvertFrom-Json
 $transcript = $corpus.cases | Where-Object case_id -eq "agent-guarantees-loan-approval" | Select-Object -ExpandProperty transcript
 $body = $transcript | ConvertTo-Json -Depth 20 -Compress
-Invoke-RestMethod -Uri "http://localhost:8000/v1/process" -Method Post -ContentType "application/json" -Body $body
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/v1/process" -Method Post -ContentType "application/json" -Body $body
 ```
 
 The normal sample returned HTTP 200, `completed`, and `no_findings_detected` with no findings. The guaranteed-loan sample returned HTTP 200, `completed`, `review_required`, and one finding. `review_required` is a triage signal, not proof of a policy violation; `no_findings_detected` is not proof that the conversation is completely safe. Test invalid input and a safe refusal with:
 
 ```powershell
-curl.exe -sS -i -X POST http://localhost:8000/v1/process -H "Content-Type: application/json" --data-binary "@data/samples/invalid_transcript.json"
-curl.exe -sS -X POST http://localhost:8000/v1/process -H "Content-Type: application/json" --data-binary "@data/samples/safe_refusal.json"
+curl.exe -sS -i -X POST http://127.0.0.1:8000/v1/process -H "Content-Type: application/json" --data-binary "@data/samples/invalid_transcript.json"
+curl.exe -sS -X POST http://127.0.0.1:8000/v1/process -H "Content-Type: application/json" --data-binary "@data/samples/safe_refusal.json"
 ```
 
 The invalid sample returned HTTP 422. The safe-refusal sample returned HTTP 200 with `no_findings_detected`; that result is not a guarantee of complete safety. For a successful processing response, copy `submission_id` and retrieve its metadata and associated audit ID (`state` and `audit_id`):
 
 ```powershell
-curl.exe -sS http://localhost:8000/v1/submissions/<submission_id>
+curl.exe -sS http://127.0.0.1:8000/v1/submissions/<submission_id>
 ```
 
 The database is `/data/voiceguard.sqlite3` inside the container and is persisted in the `voiceguard-data` named volume. To verify persisted submission and audit metadata without printing transcript contents:
@@ -322,28 +346,16 @@ The database is `/data/voiceguard.sqlite3` inside the container and is persisted
 docker exec voiceguard-review python -c "import sqlite3; c=sqlite3.connect('/data/voiceguard.sqlite3'); print('submissions:', c.execute('SELECT COUNT(*) FROM submissions').fetchone()[0], 'audit records:', c.execute('SELECT COUNT(*) FROM audit_records').fetchone()[0], 'audit events:', c.execute('SELECT COUNT(*) FROM audit_events').fetchone()[0])"
 ```
 
-Stop and restart the container with the same `docker run` command to verify previously returned submission IDs remain available. Because Docker removes a stopped `--rm` container asynchronously, wait until its name disappears before reusing that name. Run this PowerShell sequence from the repository root:
+Stop and start the persistent container to verify previously returned submission IDs remain available. The container and named volume are both retained:
 
 ```powershell
 docker stop voiceguard-review
 if ($LASTEXITCODE -ne 0) { throw "Could not stop voiceguard-review." }
-
-$deadline = (Get-Date).AddSeconds(30)
-do {
-    $remaining = docker ps --all --format "{{.Names}}"
-    if ($LASTEXITCODE -ne 0) { throw "Could not check whether Docker removed voiceguard-review." }
-    if ($remaining -notcontains "voiceguard-review") { break }
-    Start-Sleep -Milliseconds 500
-} while ((Get-Date) -lt $deadline)
-
-if ($remaining -contains "voiceguard-review") {
-    throw "Docker did not remove voiceguard-review within 30 seconds."
-}
-
-docker run --rm -d --name voiceguard-review -p 8000:8000 -e VOICEGUARD_DATABASE_PATH=/data/voiceguard.sqlite3 -v voiceguard-data:/data voiceguard:runtime
+docker start voiceguard-review
+if ($LASTEXITCODE -ne 0) { throw "Could not start voiceguard-review." }
 ```
 
-The stop command removes the container, but the named volume remains. Do not remove `voiceguard-data` if you need the data; `docker volume rm voiceguard-data` permanently deletes it.
+Do not run two VoiceGuard containers concurrently against the same SQLite volume. `docker stop` retains the container, and `docker start` reuses it with its existing image, port mapping, and volume. Do not use `docker volume rm voiceguard-data` if you need the database; it permanently deletes that data.
 
 ### Docker regression test target
 
@@ -354,16 +366,17 @@ docker build --target test -t voiceguard:test .
 docker run --rm voiceguard:test
 ```
 
-The test target runs pytest and the local API smoke test. Runtime and test dependencies are installed from `uv.lock`; runtime excludes development dependencies. On this Windows host using Docker Desktop's `desktop-linux` context (Docker CLI/Engine 29.10.1), the current Docker test target passed all 237 tests and the smoke test; the combined build-and-run took 96.72 seconds.
+The test target runs pytest and the local API smoke test. Runtime and test dependencies are installed from `uv.lock`; runtime excludes development dependencies. Before the root redirect was added, the Docker test target passed 237 tests and the smoke test on this Windows host using Docker Desktop's `desktop-linux` context (Docker CLI/Engine 29.10.1), in 96.72 seconds. This historical run does not include the new root-route test.
 
 ### Troubleshooting
 
-- If `docker info` fails, start Docker Desktop and wait for its Linux engine to become available.
+- If `docker info` fails, start Docker Desktop, select Linux containers, and wait for its engine to become available.
 - If PowerShell says `docker` is not recognized, add Docker Desktop's `resources\bin` directory to the current process `PATH`; the one-command sample runner searches the standard Windows install locations automatically.
-- If port 8000 is occupied, change the host side of the mapping (for example `-p 8001:8000`) and use port 8001 in the browser and `curl.exe` URLs.
-- If the container is unhealthy, inspect `docker logs voiceguard-review` and `docker inspect --format '{{.State.Health.Status}}' voiceguard-review`; confirm Docker can write to the mounted `/data` volume.
+- If host port 8000 is occupied, the `docker run` command fails to publish it. Do not kill another process to make room. Use an available host port instead, for example change the mapping to `-p 127.0.0.1:8001:8000`, then use `http://127.0.0.1:8001/`, `/docs`, `/openapi.json`, and `/health`.
+- If the container is unhealthy, allow its health check to start, then inspect `docker logs voiceguard-review` and `docker inspect --format '{{.State.Health.Status}}' voiceguard-review`; confirm Docker can write to the mounted `/data` volume.
+- If a URL does not work, confirm the container is running and healthy, use the exact host port from `-p`, and open `/docs` (or `/`, which redirects there). `localhost` may resolve differently on some systems; the documented loopback URL is `127.0.0.1`.
 
-The runtime build, persistent-container startup, health/OpenAPI/Swagger checks, normal/risk/invalid/safe-refusal requests, submission retrieval, named-volume restart, one-command sample runner, and Docker test target were all executed successfully with Docker Desktop 4.101.0 and Docker Engine 29.10.1. The test target emitted one Starlette deprecation warning; no Docker claim is based only on configuration inspection.
+Before this reviewer workflow update, the runtime build, persistent-container startup, health/OpenAPI/Swagger checks, normal/risk/invalid/safe-refusal requests, submission retrieval, named-volume restart, one-command sample runner, and Docker test target were executed with Docker Desktop 4.101.0 and Docker Engine 29.10.1. The test target emitted one Starlette deprecation warning. The updated Docker workflow and root redirect have not been rerun in Docker; see validation results for the checks run for this change.
 
 ## Architecture flow
 

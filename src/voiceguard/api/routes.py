@@ -1,7 +1,7 @@
 """HTTP endpoints for health, version, and transcript validation."""
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from voiceguard.api.transcript_requests import (
     MAX_TRANSCRIPT_REQUEST_BYTES,
@@ -14,6 +14,12 @@ from voiceguard.domain.transcript import Transcript
 __all__ = ["MAX_TRANSCRIPT_REQUEST_BYTES", "router"]
 
 router = APIRouter()
+
+
+@router.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Direct browser visits to the interactive API documentation."""
+    return RedirectResponse(url="/docs", status_code=307)
 
 
 @router.get("/health")

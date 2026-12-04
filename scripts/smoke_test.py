@@ -7,8 +7,13 @@ from voiceguard.main import app
 
 def main() -> int:
     with TestClient(app) as client:
+        root = client.get("/", follow_redirects=False)
         health = client.get("/health")
         version = client.get("/version")
+
+    if root.status_code != 307 or root.headers.get("location") != "/docs":
+        print(f"Root redirect failed: HTTP {root.status_code}")
+        return 1
 
     if health.status_code != 200 or health.json() != {"status": "ok"}:
         print(f"Health check failed: HTTP {health.status_code}")

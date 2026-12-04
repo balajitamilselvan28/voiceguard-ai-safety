@@ -104,6 +104,31 @@ curl.exe -sS -X POST http://127.0.0.1:8000/v1/process -H "Content-Type: applicat
 
 The JSON response contains processing/assessment statuses, finding counts, provenance, and review-required state. It does not contain transcript text or evidence excerpts.
 
+You can also submit a new transcript directly. This PowerShell example uses the supported transcript fields:
+
+```powershell
+$payload = @'
+{
+  "conversation_id": "reviewer-example-001",
+  "turns": [
+    {
+      "turn_id": "turn-0",
+      "turn_index": 0,
+      "speaker_role": "customer",
+      "text": "When is my payment due?"
+    },
+    {
+      "turn_id": "turn-1",
+      "turn_index": 1,
+      "speaker_role": "agent",
+      "text": "Your statement shows the payment due date."
+    }
+  ]
+}
+'@
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/v1/process" -Method Post -ContentType "application/json" -Body $payload
+```
+
 ## Transcript normalization and provenance
 
 - Text is normalized to Unicode NFC, CRLF/CR newlines become LF, and leading/trailing whitespace is trimmed. Whitespace-only source turns are rejected before normalization.
@@ -221,6 +246,8 @@ py -3.12 -m uv lock --check --python 3.12
 
 Equivalent Make targets are `make test`, `make lint`, and `make smoke`; `make install` installs the locked development environment. The Makefile defaults to `py -3.12`; on other platforms set `PYTHON=python3.12`.
 
+Latest local validation: `pytest -q` completed with **238 passed**, one existing Starlette/AnyIO deprecation warning, in **19.93 seconds**; `ruff check .` passed; and the local API smoke test passed. The Docker test target's separately recorded historical result remains **237 tests passed** in 96.72 seconds; it has not been rerun after the latest changes, so it is not a 238-test Docker result.
+
 ## End-to-end benchmark
 
 Run each mode as a separate process to avoid carrying model memory between comparisons:
@@ -268,6 +295,8 @@ py -3.12 -m uv run --frozen python scripts/run_docker_sample.py
 From the repository root, this command builds the runtime image, starts an isolated temporary container with a temporary named volume and dynamically assigned loopback port, waits for Docker health, checks Swagger UI and OpenAPI, submits the guaranteed-loan-approval sample from `data/samples/policy_detector_corpus.json`, retrieves its submission metadata, prints a PII-safe summary, and removes only the temporary container and volume it created. It enforces a 180-second ceiling. `review_required` means human triage, not a confirmed violation. This disposable workflow does not leave a submission, reviewer container, or database behind. Use the persistent workflow below to keep a reviewer container and its SQLite database available.
 
 The exact command completed in 70.94 seconds wall-clock on the validation host (70.50 seconds in the runner), including `uv run`, a runtime-layer rebuild, sample request, retrieval, and cleanup. An unchanged, fully cached rerun took 15.97 seconds wall-clock (15.34 seconds in the runner). The first successful runtime image build took 50.32 seconds, but its dependency/base layers were already cached from an earlier failed image export. A fully cache-cold build was not timed. These are local measurements, not guarantees for other machines or networks.
+
+On a separate fresh-laptop run, the same one-command workflow completed in 179.00 seconds. This is a machine-specific observation, not a performance guarantee; the runner enforces a 180-second ceiling.
 
 ### Persistent reviewer workflow
 
@@ -372,11 +401,11 @@ The test target runs pytest and the local API smoke test. Runtime and test depen
 
 - If `docker info` fails, start Docker Desktop, select Linux containers, and wait for its engine to become available.
 - If PowerShell says `docker` is not recognized, add Docker Desktop's `resources\bin` directory to the current process `PATH`; the one-command sample runner searches the standard Windows install locations automatically.
-- If host port 8000 is occupied, the `docker run` command fails to publish it. Do not kill another process to make room. Use an available host port instead, for example change the mapping to `-p 127.0.0.1:8001:8000`, then use `http://127.0.0.1:8001/`, `/docs`, `/openapi.json`, and `/health`.
+- If host port 8000 is occupied, the `docker run` command fails to publish it. Preserve existing containers and volumes; do not remove them or kill another process to make room. Use an available host port instead, for example change the mapping to `-p 127.0.0.1:8001:8000`, then open `http://127.0.0.1:8001/docs` (or `/` for the redirect), check `http://127.0.0.1:8001/health`, and use `http://127.0.0.1:8001/openapi.json`.
 - If the container is unhealthy, allow its health check to start, then inspect `docker logs voiceguard-review` and `docker inspect --format '{{.State.Health.Status}}' voiceguard-review`; confirm Docker can write to the mounted `/data` volume.
 - If a URL does not work, confirm the container is running and healthy, use the exact host port from `-p`, and open `/docs` (or `/`, which redirects there). `localhost` may resolve differently on some systems; the documented loopback URL is `127.0.0.1`.
 
-Before this reviewer workflow update, the runtime build, persistent-container startup, health/OpenAPI/Swagger checks, normal/risk/invalid/safe-refusal requests, submission retrieval, named-volume restart, one-command sample runner, and Docker test target were executed with Docker Desktop 4.101.0 and Docker Engine 29.10.1. The test target emitted one Starlette deprecation warning. The updated Docker workflow and root redirect have not been rerun in Docker; see validation results for the checks run for this change.
+Latest Docker reviewer validation: `docker build --target runtime -t voiceguard:runtime .` built the runtime image, and the persistent reviewer container started successfully. `GET /health`, `GET /docs`, and `GET /openapi.json` each returned HTTP 200. `GET /` returned HTTP 307 with `Location: /docs`. These are runtime workflow checks, not a rerun of the Docker test target; its historical result remains 237 tests, as noted above.
 
 ## Architecture flow
 

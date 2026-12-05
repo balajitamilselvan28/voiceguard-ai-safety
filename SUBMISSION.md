@@ -5,9 +5,7 @@
 - **College Roll Number:** 2023103090
 - **GitHub Repository:** [https://github.com/balajitamilselvan28/voiceguard-ai-safety](https://github.com/balajitamilselvan28/voiceguard-ai-safety)
 
-**Target Commit SHA:** [PENDING: to be supplied through external submission details after the final commit is created]
-
-The exact frozen target commit SHA will be provided through the external submission details after the final commit is created. It is not embedded here because changing this file to include that commit's SHA would change the commit.
+**Target Commit SHA:** [b1c1c72a47c661dfcb8e0d37fae1f93e452c1f46]
 
 ## 1. Problem Definition
 
